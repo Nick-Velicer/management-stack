@@ -1,2 +1,6 @@
 *.pem
+*.key
+*.crt
+*.db
+raft/
 .env

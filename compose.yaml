@@ -1,5 +1,4 @@
 include:
-  - ./infisical/compose.yml
-  - path: ./infisical/compose.yml
-    project_directory: ./infisical
-    env_file: ./infisical/.env
+  - path: ./hashicorp-vault/compose.yaml
+    project_directory: ./hashicorp-vault
+    env_file: ./hashicorp-vault/.env
