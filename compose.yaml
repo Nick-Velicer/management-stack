@@ -1,0 +1,5 @@
+include:
+  - ./infisical/compose.yml
+  - path: ./infisical/compose.yml
+    project_directory: ./infisical
+    env_file: ./infisical/.env
