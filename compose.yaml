@@ -1,4 +1,13 @@
 include:
+  - path: ./authentik/compose.yaml
+    project_directory: ./authentik
+    env_file: ./authentik/.env
   - path: ./hashicorp-vault/compose.yaml
     project_directory: ./hashicorp-vault
     env_file: ./hashicorp-vault/.env
+  - path: ./traefik/compose.yaml
+    project_directory: ./traefik
+
+networks:
+  proxy:
+    name: management_proxy_net

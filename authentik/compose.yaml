@@ -18,6 +18,8 @@ services:
     restart: unless-stopped
     volumes:
     - database:/var/lib/postgresql/data
+    networks:
+    - authentik_internal
   server:
     command: server
     depends_on:
@@ -40,6 +42,13 @@ services:
     volumes:
     - ./data:/data
     - ./custom-templates:/templates
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.authentik.rule=Host(`authentik.management.nvel.dev`)"
+      - "traefik.http.routers.authentik.entrypoints=web"
+    networks:
+      - management_proxy_net
+      - authentik_internal
   worker:
     command: worker
     depends_on:
@@ -62,6 +71,14 @@ services:
     - ./data:/data
     - ./certs:/certs
     - ./custom-templates:/templates
+    networks:
+      - authentik_internal
 volumes:
   database:
     driver: local
+
+networks:
+  management_proxy_net:
+    external: true
+  authentik_internal:
+    driver: bridge

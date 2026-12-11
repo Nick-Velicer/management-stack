@@ -16,6 +16,14 @@ services:
     cap_add:
       - IPC_LOCK
     entrypoint: vault server -config /vault/config/config.hcl
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.vault.rule=Host(`vault.management.nvel.dev`)"
+      - "traefik.http.routers.vault.entrypoints=web"
+    networks:
+      - management_proxy_net
+      - vault_internal
+      
   vault-unsealer:
     image: alpine:latest
     depends_on:
@@ -26,3 +34,11 @@ services:
       - ./.env:/.env:ro
     entrypoint: ["/bin/sh", "-c", "apk add --no-cache curl jq && /autoUnseal.sh"]
     restart: "no"
+    networks:
+      - vault_internal
+
+networks:
+  management_proxy_net:
+    external: true
+  vault_internal:
+    driver: bridge
