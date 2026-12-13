@@ -5,6 +5,7 @@ services:
       - "--api.insecure=true"
       - "--providers.docker=true"
       - "--entrypoints.web.address=:443"
+      - "--providers.docker.exposedbydefault=false"
     ports:
       - "443:443"
       - "8080:8080"

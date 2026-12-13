@@ -44,8 +44,11 @@ services:
     - ./custom-templates:/templates
     labels:
       - "traefik.enable=true"
+      - "traefik.docker.network=management_proxy_net"
+      - "traefik.http.routers.authentik.service=authentik"
       - "traefik.http.routers.authentik.rule=Host(`authentik.management.nvel.dev`)"
       - "traefik.http.routers.authentik.entrypoints=web"
+      - "traefik.http.services.authentik.loadbalancer.server.port=9000"
     networks:
       - management_proxy_net
       - authentik_internal
