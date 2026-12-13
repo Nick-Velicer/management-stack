@@ -1,0 +1,82 @@
+services:
+  unifi-os-server:
+    container_name: unifi-os-server
+    image: ghcr.io/unihosted/unifi-os-server-docker:latest
+    cgroup: host
+    restart: unless-stopped
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+    ports:
+      - "8080:8080" # HTTP inform / redirect
+      - "8443:8443" # UniFi Controller API
+      - "8444:8444" # Secure Portal for Hotspot
+      - "8880-8882:8880-8882" # Hotspot portal redirection (HTTP)
+      - "10003:10003/udp" # UniFi discovery (Only needed on local network)
+      - "11443:443" # UniFi Web UI (HTTPS)
+      - "3478:3478/udp" # STUN used for device poking
+      - "5514:5514/udp" # Syslog
+      - "6789:6789" # Speed test
+      - "127.0.0.1:5432:5432" # PostgreSQL (localhost only)
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+      - "host.containers.internal:host-gateway"
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+      - ./docker/uos:/var/lib/uosserver
+      - ./docker/uos:/var/lib/unifi
+      - ./docker/data/:/data
+      - ./docker/tmp:/tmp
+      - ./docker/network-tmp:/var/opt/unifi/tmp
+      - ./docker/journal:/var/log/journal
+    configs:
+      - source: unifi-storage
+        target: /etc/systemd/system/unifi.service.d/90-disk-storage.conf
+      - source: journal-storage
+        target: /etc/systemd/journald.conf.d/90-disk-storage.conf
+      - source: storage-retention
+        target: /etc/tmpfiles.d/90-unifi-storage.conf
+    tmpfs:
+      - /run:exec
+      - /run/lock
+      - /data/unifi-core/config/http
+    networks:
+      - unifi-os-server-network
+    depends_on:
+      - unifi-os-server-mongodb
+    environment:
+      TZ: America/Chicago
+      UOS_SYSTEM_IP: "192.168.1.110"
+      UOS_LOG_FORMAT: "text" # Default; set to "json" for structured log collectors.
+      MONGO_INTERNAL: "false" # Defaults to false → uses the external MongoDB service below.
+      # Set to "true" and remove the unifi-os-server-mongodb service + depends_on
+      # to let the UniFi Network App run its own mongod (port 27117).
+
+  unifi-os-server-mongodb:
+    container_name: unifi-os-server-mongodb
+    image: mongo:4.4
+    networks:
+      - unifi-os-server-network
+    volumes:
+      - ./docker/mongodb:/data/db
+
+networks:
+  unifi-os-server-network:
+
+configs:
+  unifi-storage:
+    content: |
+      [Service]
+      Environment=UNIFI_TMPFS_DIR=/run/unifi-network-tmpfs
+  journal-storage:
+    content: |
+      [Journal]
+      Storage=persistent
+      SystemMaxUse=256M
+      RuntimeMaxUse=256M
+      MaxRetentionSec=14day
+  storage-retention:
+    content: |
+      d /var/opt/unifi/tmp 1777 root root -
+      e /var/opt/unifi/tmp/logs/remote - - - 14d
+      e /tmp/.unifi-*/export-* - - - 14d

@@ -4,3 +4,4 @@
 *.db
 raft/
 .env
+unifi-os/docker/
