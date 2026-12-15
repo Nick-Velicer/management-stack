@@ -1,0 +1,19 @@
+name: adguardhome
+
+services:
+  adguardhome:
+    image: adguard/adguardhome
+    ports:
+      - 54:53/tcp # plain dns over tcp
+      - 54:53/udp # plain dns over udp
+      - 8086:8086/tcp # http web interface
+      - 3002:3002/tcp # initial setup web interface
+    volumes:
+      - config:/opt/adguardhome/conf # app configuration
+      - work:/opt/adguardhome/work # app working directory
+
+volumes:
+  config:
+    driver: local
+  work:
+    driver: local

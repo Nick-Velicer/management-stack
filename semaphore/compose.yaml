@@ -1,0 +1,21 @@
+services:
+  postgres:
+    restart: unless-stopped
+    image: postgres:14
+    hostname: postgres
+    volumes:
+      - semaphore-postgres:/var/lib/postgresql/data
+    env_file:
+    - .env
+      
+  semaphore:
+    restart: unless-stopped
+    ports:
+      - 3000:3000
+    image: semaphoreui/semaphore:latest
+    env_file:
+    - .env
+    depends_on:
+      - postgres
+volumes:
+  semaphore-postgres:
