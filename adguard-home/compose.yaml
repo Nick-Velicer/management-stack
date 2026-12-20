@@ -3,14 +3,18 @@ name: adguardhome
 services:
   adguardhome:
     image: adguard/adguardhome
-    ports:
-      - 54:53/tcp # plain dns over tcp
-      - 54:53/udp # plain dns over udp
-      - 8086:8086/tcp # http web interface
-      - 3002:3002/tcp # initial setup web interface
+    #we need to manually edit some of the config
+    #to allow for proper ipv6 binding (for some reason
+    #it only defaults to ipv4 connectivity out of the box)
     volumes:
-      - config:/opt/adguardhome/conf # app configuration
-      - work:/opt/adguardhome/work # app working directory
+      - ./config:/opt/adguardhome/conf
+      - ./work:/opt/adguardhome/work
+    #we want to avoid extra network mappings since DNS requests
+    #will go through the host network anyways, and this keeps things
+    #out of the way of the adjacent reverse proxied services
+    network_mode: host
+    environment:
+      - ADGUARD_HOME_DEFAULT_WEB_PORT=8086
 
 volumes:
   config:

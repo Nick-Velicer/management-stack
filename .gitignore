@@ -6,3 +6,5 @@ raft/
 .env
 unifi-os/docker/
 uptime-kuma/data
+adguard-home/config
+traefik/letsencrypt

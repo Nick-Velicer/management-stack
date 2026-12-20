@@ -2,14 +2,40 @@ services:
   traefik:
     image: traefik:v3.8
     command:
-      - "--api.insecure=true"
+      - "--api.insecure=false"
       - "--providers.docker=true"
-      - "--entrypoints.web.address=:443"
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.websecure.address=:443"
+      - "--entrypoints.web.http.redirections.entrypoint.to=websecure"
+      - "--entrypoints.web.http.redirections.entrypoint.scheme=https"
       - "--providers.docker.exposedbydefault=false"
+      - "--providers.docker.network=management_proxy_net"
+      #Certificate Setup
+      - "--certificatesresolvers.letsencrypt.acme.dnschallenge=true"
+      - "--certificatesresolvers.letsencrypt.acme.dnschallenge.provider=cloudflare"
+      - "--certificatesresolvers.letsencrypt.acme.email=njvelicer@gmail.com"
+      - "--certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json"
+      - "--entrypoints.websecure.http.tls.certresolver=letsencrypt"
+      - "--entrypoints.websecure.http.tls.domains[0].main=management.nvel.dev"
+      - "--entrypoints.websecure.http.tls.domains[0].sans=*.management.nvel.dev"
+      #In case our services have self signed certificates, don't worry
+      - "--serversTransport.insecureSkipVerify=true"
+
+    environment:
+      - CF_DNS_API_TOKEN=${CF_DNS_API_TOKEN}
     ports:
       - "443:443"
+      - "80:80"
+      #8080 still needs to be open for unifi os connections,
+      #and frankly it's easier to change this dashboard port than
+      #mess with active bindings on the switches
       - "8085:8080"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
+      - ./letsencrypt:/letsencrypt
     networks:
       - management_proxy_net
+
+networks:
+  management_proxy_net:
+    external: true
