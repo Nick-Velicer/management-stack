@@ -7,9 +7,9 @@ include:
   #- path: ./hashicorp-vault/compose.yaml
   #  project_directory: ./hashicorp-vault
   #  env_file: ./hashicorp-vault/.env
-  #- path: ./semaphore/compose.yaml
-  #  project_directory: ./semaphore
-  #  env_file: ./semaphore/.env
+  - path: ./semaphore/compose.yaml
+    project_directory: ./semaphore
+    env_file: ./semaphore/.env
   - path: ./traefik/compose.yaml
     project_directory: ./traefik
   - path: ./unifi-os/compose.yaml

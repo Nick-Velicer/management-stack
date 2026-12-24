@@ -7,15 +7,33 @@ services:
       - semaphore-postgres:/var/lib/postgresql/data
     env_file:
     - .env
-      
+    networks:
+      - semaphore_internal_net
   semaphore:
     restart: unless-stopped
-    ports:
-      - 3000:3000
     image: semaphoreui/semaphore:latest
     env_file:
     - .env
     depends_on:
       - postgres
+    networks:
+      - management_proxy_net
+      - semaphore_internal_net
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=management_proxy_net"
+      - "traefik.http.routers.semaphore.rule=Host(`semaphore.management.nvel.dev`)"
+      - "traefik.http.routers.semaphore.entrypoints=websecure"
+      - "traefik.http.routers.semaphore.tls=true"
+      - "traefik.http.routers.semaphore.tls.certresolver=letsencrypt"
+      - "traefik.http.services.semaphore.loadbalancer.server.scheme=http"
+      - "traefik.http.services.semaphore.loadbalancer.server.port=3000"
+      - "traefik.http.services.semaphore.loadbalancer.passhostheader=true"
 volumes:
   semaphore-postgres:
+
+networks:
+  semaphore_internal_net:
+    internal: true
+  management_proxy_net:
+    external: true
