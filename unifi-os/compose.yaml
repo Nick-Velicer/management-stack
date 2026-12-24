@@ -12,7 +12,7 @@ services:
       - "8443:8443" # UniFi Controller API
       - "8444:8444" # Secure Portal for Hotspot
       - "8880-8882:8880-8882" # Hotspot portal redirection (HTTP)
-      - "10003:10003/udp" # UniFi discovery (Only needed on local network)
+      - "10001:10001/udp" # UniFi discovery (Only needed on local network)
       #- "11443:443" # UniFi Web UI (HTTPS)
       - "3478:3478/udp" # STUN used for device poking
       - "5514:5514/udp" # Syslog
@@ -52,6 +52,8 @@ services:
       MONGO_INTERNAL: "false" # Defaults to false → uses the external MongoDB service below.
       # Set to "true" and remove the unifi-os-server-mongodb service + depends_on
       # to let the UniFi Network App run its own mongod (port 27117).
+      MEM_LIMIT: 4096 #optional
+      MEM_STARTUP: 4096 #optional
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=management_proxy_net"
@@ -61,6 +63,7 @@ services:
       - "traefik.http.routers.unifios.tls.certresolver=letsencrypt"
       - "traefik.http.services.unifios.loadbalancer.server.scheme=https"
       - "traefik.http.services.unifios.loadbalancer.server.port=443"
+      - "traefik.http.services.unifios.loadbalancer.passhostheader=true"
 
   unifi-os-server-mongodb:
     container_name: unifi-os-server-mongodb

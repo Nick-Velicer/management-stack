@@ -20,7 +20,13 @@ services:
       - "--entrypoints.websecure.http.tls.domains[0].sans=*.management.nvel.dev"
       #In case our services have self signed certificates, don't worry
       - "--serversTransport.insecureSkipVerify=true"
-
+    labels:
+      #Dashboard Access
+      - "traefik.enable=true"
+      - "traefik.http.routers.dashboard.rule=Host(`traefik.management.nvel.dev`)"
+      - "traefik.http.routers.dashboard.service=api@internal"
+      - "traefik.http.routers.dashboard.entrypoints=websecure"
+      - "traefik.http.routers.dashboard.tls=true"
     environment:
       - CF_DNS_API_TOKEN=${CF_DNS_API_TOKEN}
     ports:
