@@ -3,9 +3,6 @@ services:
     image: hashicorp/vault
     container_name: vault
     env_file: .env
-    ports:
-      - "8200:8200"
-      - "8201:8201"
     restart: always
     volumes:
       - ./logs:/vault/logs/:rw
@@ -18,8 +15,14 @@ services:
     entrypoint: vault server -config /vault/config/config.hcl
     labels:
       - "traefik.enable=true"
+      - "traefik.docker.network=management_proxy_net"
       - "traefik.http.routers.vault.rule=Host(`vault.management.nvel.dev`)"
-      - "traefik.http.routers.vault.entrypoints=web"
+      - "traefik.http.routers.vault.entrypoints=websecure"
+      - "traefik.http.routers.vault.tls=true"
+      - "traefik.http.routers.vault.tls.certresolver=letsencrypt"
+      - "traefik.http.services.vault.loadbalancer.server.scheme=https"
+      - "traefik.http.services.vault.loadbalancer.server.port=8200"
+      - "traefik.http.services.vault.loadbalancer.passhostheader=true"
     networks:
       - management_proxy_net
       - vault_internal
