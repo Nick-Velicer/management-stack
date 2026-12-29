@@ -1,9 +1,9 @@
 include:
   - path: ./adguard-home/compose.yaml
     project_directory: ./adguard-home
-  #- path: ./authentik/compose.yaml
-  #  project_directory: ./authentik
-  #  env_file: ./authentik/.env
+  - path: ./authentik/compose.yaml
+    project_directory: ./authentik
+    env_file: ./authentik/.env
   - path: ./hashicorp-vault/compose.yaml
     project_directory: ./hashicorp-vault
     env_file: ./hashicorp-vault/.env

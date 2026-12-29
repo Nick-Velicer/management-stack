@@ -8,3 +8,4 @@ unifi-os/docker/
 uptime-kuma/data
 adguard-home/config
 traefik/letsencrypt
+semaphore/config.json

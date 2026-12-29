@@ -6,12 +6,5 @@ storage "raft" {
   node_id = "node1"
 }
 
-listener "tcp" {
-  address = "[::]:8200"
-  tls_disable = "false"
-  tls_cert_file = "certs/localhost.crt"
-  tls_key_file  = "certs/localhost.key"
-}
-
 api_addr = "https://localhost:8200"
 cluster_addr = "https://localhost:8201"

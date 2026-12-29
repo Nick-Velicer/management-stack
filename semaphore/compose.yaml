@@ -29,6 +29,8 @@ services:
       - "traefik.http.services.semaphore.loadbalancer.server.scheme=http"
       - "traefik.http.services.semaphore.loadbalancer.server.port=3000"
       - "traefik.http.services.semaphore.loadbalancer.passhostheader=true"
+    volumes:
+      - ./config.json:/etc/semaphore/config.json:ro
 volumes:
   semaphore-postgres:
 
